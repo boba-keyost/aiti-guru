@@ -1,5 +1,5 @@
-import type {PayloadAction} from "@reduxjs/toolkit";
-import {createSlice} from "@reduxjs/toolkit";
+import {createSelector, createSlice, type PayloadAction} from "@reduxjs/toolkit";
+import {REDUCER_APP} from "~/constants/Reducers";
 import type {AppLocationChangePayload, AppState} from "~/reducers/app.types";
 
 const initialState: AppState = {
@@ -9,7 +9,7 @@ const initialState: AppState = {
 };
 
 export const appSlice = createSlice({
-    name: "app",
+    name: REDUCER_APP,
     initialState,
     reducers: {
         init: (state) => ({
@@ -21,6 +21,7 @@ export const appSlice = createSlice({
                 ...state,
                 location: action.payload.location,
                 matches: action.payload.matches,
+                route: action.payload.route,
             };
             return state;
         },
@@ -36,12 +37,29 @@ export const appSlice = createSlice({
     selectors: {
         getLocation: state => state.location,
         getMatches: state => state.matches,
+        getPageTemplates: createSelector(
+            [
+                (state: AppState) => state.route,
+            ],
+            (route): string[] => {
+                const templates: string[] = [];
+                if (route) {
+                    if (route.id) {
+                        templates.push(route.id);
+                    }
+                    if (route.tpl) {
+                        templates.push(route.tpl);
+                    }
+                }
+                return templates;
+            }
+        ),
         isLocationChanging: state => typeof state.changingLocation !== "undefined" && state.changingLocation.length > 0,
     },
 });
 
 export const {init, locationChange, setWindowLocation} = appSlice.actions;
 
-export const {isLocationChanging, getLocation, getMatches} = appSlice.selectors;
+export const {isLocationChanging, getPageTemplates, getLocation, getMatches} = appSlice.selectors;
 
 export default appSlice;

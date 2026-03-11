@@ -3,6 +3,6 @@ import type {Route} from "~/components/features/Route.props";
 
 
 export interface RouterProps{
-    WrapperComponent: AppProps["WrapperComponent"],
+    WrapperComponent: AppProps<unknown, unknown>["WrapperComponent"],
     routes: Route[]
 }

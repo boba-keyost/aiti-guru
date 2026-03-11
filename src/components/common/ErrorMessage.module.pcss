@@ -1,0 +1,41 @@
+.error-message{
+    display: block;
+
+    &:empty{
+        display: none;
+    }
+
+    .message{
+        color: inherit;
+    }
+
+    .details{
+        display: inline-block;
+        color: inherit;
+
+        .row{
+            display: inline-block;
+            color: inherit;
+
+            dt,
+            dd{
+                display: inline-block;
+            }
+        }
+
+        .row-data{
+            dd{
+                word-wrap: break-word;
+                word-break: break-all;
+            }
+        }
+
+        .row-status,
+        .row-code,
+        .row-data,
+        .row-error,
+        .row-message{
+            /*! keep */
+        }
+    }
+}

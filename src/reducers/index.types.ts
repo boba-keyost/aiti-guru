@@ -1,5 +1,6 @@
 import type {PersistConfig as ReduxPersistConfig} from "redux-persist";
+import type {Transform} from "redux-persist/es/types";
 
-export type PersistConfig = Omit<Partial<ReduxPersistConfig<unknown>>, "getStoredState" | "storage" | "stateReconciler" | "writeFailHandler">/* & {
-    transforms?: Array<Transform<unknown, unknown>>;
-}*/
+export type PersistConfig<HSS, ESS> = Omit<Partial<ReduxPersistConfig<unknown>>, "getStoredState" | "storage" | "stateReconciler" | "writeFailHandler" | "transforms"> & {
+    transforms?: Array<Transform<HSS, ESS>>;
+}

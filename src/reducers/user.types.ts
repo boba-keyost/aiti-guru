@@ -1,10 +1,6 @@
+import type {AuthUserPayload} from "~/api/authAPI.types";
 
-export interface UserState {
-    id: number,
-    initialized: boolean,
-    status: string,
-    username: string,
-    email: string,
-    firstName: string,
-    lastName: string,
+export interface UserState extends AuthUserPayload {
+    state?: string,
+    initialized?: boolean,
 }

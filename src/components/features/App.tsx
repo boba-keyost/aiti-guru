@@ -5,6 +5,7 @@ import {persistStore} from "redux-persist";
 import {PersistGate} from "redux-persist/integration/react";
 import {useOnMountUnsafe} from "~/hooks";
 import {init as appInit} from "~/reducers/app";
+import {localInit as authLocalInit, sessionInit as authSessionInit} from "~/reducers/auth";
 import {init as userInit} from "~/reducers/user";
 
 import {routes} from "~/routes";
@@ -15,13 +16,13 @@ import type {AppProps} from "./App.props";
 import Router from "./Router";
 
 
-function StoreProvider({persist, persistConfig, persistLoading, children}: Omit<AppProps, "WrapperComponent"> & {children: ReactNode}) {
-    const store = getStore(persist, persistConfig || {});
+function StoreProvider({persistLoading, children}: Omit<AppProps, "WrapperComponent"> & {children: ReactNode}) {
+    const store = getStore();
 
-    const persistor = persist && store ? persistStore(store) : undefined;
+    const persistor = store ? persistStore(store) : undefined;
 
     return store ? <Provider store={store}>
-        {persist && persistor
+        {persistor
             ? <PersistGate persistor={persistor} loading={persistLoading}>{children}</PersistGate>
             : children}
     </Provider> : "initializing store...";
@@ -34,6 +35,8 @@ function AppWrapper({WrapperComponent}: AppProps) {
     useOnMountUnsafe(
         () => {
             dispatch(appInit());
+            dispatch(authLocalInit());
+            dispatch(authSessionInit());
             dispatch(userInit());
         },
         []

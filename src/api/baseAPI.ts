@@ -1,6 +1,10 @@
-import {createApi, fetchBaseQuery} from "@reduxjs/toolkit/query/react";
 import {type FetchArgs, retry as rtkRetry} from "@reduxjs/toolkit/query";
+import {createApi, fetchBaseQuery} from "@reduxjs/toolkit/query/react";
 import qs from "qs";
+import {REDUCER_API} from "~/constants/Reducers";
+import {TagAuth, TagProduct} from "~/constants/Tags";
+import {getAccessToken} from "~/reducers/auth";
+import type {AuthState} from "~/reducers/auth.types";
 
 export function prepareFetchBaseQuery(baseUrl = VITE__API_ENDPOINT, headers: [string, string][] = []) {
     return rtkRetry(
@@ -8,8 +12,13 @@ export function prepareFetchBaseQuery(baseUrl = VITE__API_ENDPOINT, headers: [st
             const result = await fetchBaseQuery({
                 credentials: "omit",
                 baseUrl,
-                prepareHeaders: (fetchHeaders) => {
+                prepareHeaders: (fetchHeaders, {getState}) => {
                     const headersList = [...headers];
+                    const accessToken = getAccessToken(getState() as {[p: string]: AuthState});
+
+                    if (accessToken) {
+                        headersList.unshift(["authorization", `Bearer ${accessToken}`]);
+                    }
 
                     headersList.unshift(["X-Requested-With", "XMLHttpRequest"]);
                     headersList.forEach(header => fetchHeaders.set(...header));
@@ -34,6 +43,8 @@ export function prepareFetchBaseQuery(baseUrl = VITE__API_ENDPOINT, headers: [st
 }
 
 export const baseAPI  = createApi({
+    reducerPath: REDUCER_API,
     baseQuery: prepareFetchBaseQuery(),
+    tagTypes: [TagAuth, TagProduct],
     endpoints: () => ({}),
 });

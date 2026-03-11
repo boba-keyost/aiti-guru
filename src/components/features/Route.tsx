@@ -1,9 +1,11 @@
+import {useEffect} from "react";
 import {useSelector} from "react-redux";
-import {useLocation, useMatches} from "react-router";
-import {useOnMountUnsafe} from "~/hooks";
+import {useLocation, useMatches, useNavigate} from "react-router";
+import {URL_LOGIN} from "~/constants/URL";
+import {useOnMountUnsafe, useRetURL} from "~/hooks";
 
 import {locationChange} from "~/reducers/app";
-import {isAnonymous as isAnonymousSelector} from "~/reducers/user";
+import {isAnonymousSelector} from "~/selectors";
 import {useAppDispatch} from "~/store";
 
 import type {RouteProps} from "./Route.props";
@@ -20,13 +22,17 @@ export default function Route({
     const location = useLocation();
     const matches = useMatches();
     const dispatch = useAppDispatch();
+    const navigate = useNavigate();
     const isAnonymous = useSelector(isAnonymousSelector);
+
+    const loginURL = useRetURL(URL_LOGIN, location, true);
 
     useOnMountUnsafe(
         () => {
             dispatch(locationChange({
                 location,
                 matches,
+                route,
             }));
         },
         [
@@ -36,5 +42,17 @@ export default function Route({
         ],
         location.key
     );
-    return <WrapperComponent tpl={route.tpl} {...props}/>;
+    useEffect(
+        () => {
+            if (isAnonymous && route.authRequired) {
+                navigate(loginURL);
+            }
+        },
+        [
+            route.authRequired,
+            isAnonymous,
+            loginURL,
+        ]
+    );
+    return <WrapperComponent {...props}/>;
 }

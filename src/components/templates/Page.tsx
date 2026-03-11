@@ -1,7 +1,9 @@
 import classNames from "classnames";
+import {useSelector} from "react-redux";
 import type {AvailablePages} from "~/components/pages";
 import Pages from "~/components/pages";
 import {capitalize, isNumber} from "~/lib";
+import {getPageTemplates} from "~/reducers/app";
 
 import classes from "./Page.module.pcss";
 import type {PageProps} from "./Page.props";
@@ -14,9 +16,7 @@ export default function Page({
     if (!tpl) {
         tpl = ""
     }
-    const pageTemplates = [
-        tpl,
-    ];
+    const pageTemplates = useSelector(getPageTemplates);
 
     type PageComponent = typeof Pages[AvailablePages];
     let PageTplComponent: null | PageComponent;

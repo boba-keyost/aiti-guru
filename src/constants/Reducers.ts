@@ -1,0 +1,5 @@
+export const REDUCER_API = "api"
+export const REDUCER_APP = "app"
+export const REDUCER_USER = "user"
+export const REDUCER_AUTH_LOCAL = "auth-local"
+export const REDUCER_AUTH_SESSION = "auth-session"

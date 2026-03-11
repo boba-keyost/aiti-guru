@@ -7,7 +7,7 @@ export default function PageDefault({
     className: propsClassName,
     ...props
 }: PagePropsCommon) {
-    return <section className={classNames(propsClassName, classes["page-default"])}>
+    return <section className={classNames(propsClassName, classes.pageDefault)}>
         page-default
         <pre>p:{JSON.stringify({props}, null, " ")}</pre>
     </section>;
