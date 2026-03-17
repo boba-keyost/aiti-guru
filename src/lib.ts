@@ -1,6 +1,7 @@
 import {default as lodashIsEqual} from "lodash/isEqual";
 import qs, {type ParsedQs} from "qs";
 import url from "url";
+import {ERROR_TOKEN_EXPIRED, ERROR_TOKEN_MISSED} from "~/constants/Errors";
 import type {URLScheme} from "~/misc.types";
 import {abbrStr as libAbbrStr, capitalize as libCapitalize, sanitizePath as libSanitizePath} from "../lib";
 
@@ -60,8 +61,9 @@ export const composeURLString = (urlScheme: Partial<URLScheme>): string => {
         const qString = typeof urlScheme.query === "object"
             ? queryStringify(urlScheme.query)
             : (urlScheme.query || urlScheme.search || "");
+        
         if (qString.length > 0) {
-            urlParts.push("?" + qString);
+            urlParts.push((qString[0] === '?' ? '' : "?") + qString);
         }
     }
 
@@ -132,3 +134,68 @@ export const parseURLString = (urlToParse: string): URLScheme | false => {
 
 // noinspection JSUnusedGlobalSymbols
 export const deepEqual = (a: unknown, b: unknown) => lodashIsEqual(a, b);
+
+type ErrorWithMessageAndStatus = {
+    message?: string,
+    data?: {
+        message?: string,
+    },
+    status?: number
+}
+
+export function compareErrorMessage(e: ErrorWithMessageAndStatus, expectedErrorMessage: string): boolean {
+    let message: string = ""
+    if (typeof e.message !== "undefined") {
+        message = e.message
+    }
+    if (typeof e.data?.message !== "undefined") {
+        message = e.data?.message
+    }
+    return message === expectedErrorMessage
+}
+
+export function isErrorMessageExpired(e: ErrorWithMessageAndStatus): boolean {
+    return compareErrorMessage(e, ERROR_TOKEN_EXPIRED)
+}
+
+export function isErrorMessageTokenMissed(e: ErrorWithMessageAndStatus): boolean {
+    return compareErrorMessage(e, ERROR_TOKEN_MISSED)
+}
+
+export function isAuthError(error: unknown, ...additionalChecks: ((e: ErrorWithMessageAndStatus) => boolean)[]): boolean {
+    if (error && typeof error === "object") {
+        const errObject = error as ErrorWithMessageAndStatus
+        const {status} = errObject
+        if (status !== undefined && [400, 401].includes(status)) {
+            return additionalChecks.length > 0 ? additionalChecks.every(check => check(errObject)) : true
+        }
+    }
+    return false
+}
+
+export function isAuthErrorMissingToken(error: unknown): boolean {
+    return isAuthError(
+        error,
+        (e => {
+            return isErrorMessageTokenMissed(e)
+        })
+    )
+}
+
+export function isAuthErrorWithExpiredCheck(error: unknown, ignoreExpired: boolean = true): boolean {
+    return isAuthError(
+        error,
+        (e => {
+            return !(ignoreExpired && isErrorMessageExpired(e))
+        })
+    )
+}
+
+export function isAuthErrorExpired(error: unknown): boolean {
+    return isAuthError(
+        error,
+        (e => {
+            return isErrorMessageExpired(e)
+        })
+    )
+}

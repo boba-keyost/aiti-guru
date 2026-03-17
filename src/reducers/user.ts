@@ -2,6 +2,7 @@ import {createSlice} from "@reduxjs/toolkit";
 import {authAPI} from "~/api/authAPI";
 import {REDUCER_USER} from "~/constants/Reducers";
 import {USER_STATE_LOADED, USER_STATE_LOADING} from "~/constants/User";
+import {isAuthErrorMissingToken, isAuthErrorWithExpiredCheck} from "~/lib";
 import type {UserState} from "~/reducers/user.types";
 
 export const initialState: UserState = {
@@ -46,8 +47,7 @@ export const userSlice = createSlice({
         builder.addMatcher(
             authAPI.endpoints.getAuthMe.matchRejected,
             (state, {payload}) => {
-                const errorPayload = payload as {status: number};
-                return errorPayload && errorPayload.status && [400, 401].includes(errorPayload.status) ? initialState : state;
+                return isAuthErrorWithExpiredCheck(payload, true) && !isAuthErrorMissingToken(payload) ? initialState : state;
             }
         );
         builder.addMatcher(
@@ -75,15 +75,15 @@ export const userSlice = createSlice({
     },
     selectors: {
         getUserID: state => state.id,
-        getCurrentUser: state => state.id === 0 ? undefined : state,
+        getUser: state => state,
     }
 });
 
 export const {init, logout} = userSlice.actions;
 
 export const {
-    getCurrentUser,
-    getUserID
+    getUserID,
+    getUser
 } = userSlice.selectors;
 
 

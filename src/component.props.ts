@@ -1,22 +1,22 @@
-import type {ReactNode} from "react";
+import type {
+    ComponentPropsWithRef as ReactComponentPropsWithRef,
+    ElementType,
+    MutableRefObject,
+    ReactNode
+} from "react";
 import type {FormProps as ReactFinalFormProps} from "react-final-form";
+import type {FormRenderProps as ReactFinalFormRenderProps} from "react-final-form/dist/types";
 
-export interface ComponentProps extends Omit<ComponentEventsProps, "onChange">{
+export type ComponentProps<T extends ElementType = "div"> = Omit<ReactComponentPropsWithRef<T>, "className" | "classes" | "children"> & {
     className?: string | string[],
     classes?: {[key: string]: string},
     children?: ReactNode,
 }
 
-export interface FormComponentProps<FormValues = Record<string, unknown>> {
+export type FormComponentProps<FormValues = Record<string, unknown>, T extends ElementType = "form"> =  Omit<ComponentProps<T>, "onSubmit"> & {
     name?: string,
     loading?: boolean,
     initialValues?: Partial<FormValues>,
     onSubmit: ReactFinalFormProps<FormValues>["onSubmit"],
-}
-
-export interface ComponentEventsProps {
-    onChange?: (...args: unknown[]) => unknown,
-    onClick?: (...args: unknown[]) => unknown,
-    onFocus?: (...args: unknown[]) => unknown,
-    onBlur?: (...args: unknown[]) => unknown,
+    formRef?: MutableRefObject<ReactFinalFormRenderProps<FormValues>["form"] | undefined>
 }

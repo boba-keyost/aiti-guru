@@ -3,6 +3,7 @@ import {authAPI} from "~/api/authAPI";
 import type {AuthTokenPayload} from "~/api/authAPI.types";
 import {AUTH_STATE_LOADED, AUTH_STATE_LOADING} from "~/constants/Auth";
 import {REDUCER_AUTH_LOCAL, REDUCER_AUTH_SESSION} from "~/constants/Reducers";
+import {isAuthErrorMissingToken, isAuthErrorWithExpiredCheck} from "~/lib";
 import type {AuthState} from "./auth.types";
 import user from "./user";
 
@@ -48,10 +49,27 @@ export function createAuthSlice(name: string) {
             );
             builder.addMatcher(
                 authAPI.endpoints.postAuthLogin.matchFulfilled,
-                (state, {payload: user}) => {
+                (state) => {
                     return {
                         ...state,
-                        ...(user || {}),
+                        state: AUTH_STATE_LOADED,
+                    };
+                }
+            );
+            builder.addMatcher(
+                authAPI.endpoints.postAuthRefresh.matchPending,
+                (state) => {
+                    return {
+                        ...state,
+                        state: AUTH_STATE_LOADING
+                    };
+                }
+            );
+            builder.addMatcher(
+                authAPI.endpoints.postAuthRefresh.matchFulfilled,
+                (state) => {
+                    return {
+                        ...state,
                         state: AUTH_STATE_LOADED,
                     };
                 }
@@ -59,8 +77,13 @@ export function createAuthSlice(name: string) {
             builder.addMatcher(
                 authAPI.endpoints.postAuthLogin.matchRejected,
                 (state, {payload}) => {
-                    const errorPayload = payload as {status: number};
-                    return errorPayload && errorPayload.status && [400, 401].includes(errorPayload.status) ? initialState : state;
+                    return isAuthErrorWithExpiredCheck(payload) ? initialState : state;
+                }
+            );
+            builder.addMatcher(
+                authAPI.endpoints.getAuthMe.matchRejected,
+                (state, {payload}) => {
+                    return isAuthErrorWithExpiredCheck(payload, true) && !isAuthErrorMissingToken(payload) ? initialState : state;
                 }
             );
             builder.addMatcher(
@@ -101,19 +124,20 @@ function reduceTokens(...tokens: string[]): string {
 }
 
 export const getAccessToken = createSelector(
-    [getLocalAccessToken, getSessionAccessToken],
+    [getSessionAccessToken, getLocalAccessToken],
     reduceTokens
 )
 export const getRefreshToken = createSelector(
-    [getLocalRefreshToken, getSessionRefreshToken],
+    [getSessionRefreshToken, getLocalRefreshToken],
     reduceTokens
 )
 export const getTokens = createSelector(
     [getLocalTokens, getSessionTokens],
     (localTokens, sessionTokens) => {
         return {
-            accessToken: reduceTokens(localTokens.accessToken, sessionTokens.accessToken),
-            refreshToken: reduceTokens(sessionTokens.accessToken, sessionTokens.accessToken),
+            accessToken: reduceTokens(sessionTokens.accessToken, localTokens.accessToken),
+            refreshToken: reduceTokens(sessionTokens.refreshToken, localTokens.refreshToken),
+            isSession: sessionTokens.accessToken !== ""
         }
     }
 )

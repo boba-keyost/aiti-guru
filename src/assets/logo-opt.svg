@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 24.1.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 52 52" style="enable-background:new 0 0 52 52;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#FFFFFF;}
+	.st1{fill:url(#SVGID_1_);}
+	.st2{fill:none;stroke:url(#SVGID_2_);}
+</style>
+<g>
+	<path class="st0" d="M26,0L26,0c14.4,0,26,11.6,26,26l0,0c0,14.4-11.6,26-26,26l0,0C11.6,52,0,40.4,0,26l0,0C0,11.6,11.6,0,26,0z"
+		/>
+	
+		<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="26" y1="19.4646" x2="26" y2="71.4646" gradientTransform="matrix(1 0 0 -1 0 71.4646)">
+		<stop  offset="0.5" style="stop-color:#232323;stop-opacity:0"/>
+		<stop  offset="1" style="stop-color:#232323;stop-opacity:6.000000e-02"/>
+	</linearGradient>
+	<path class="st1" d="M26,0L26,0c14.4,0,26,11.6,26,26l0,0c0,14.4-11.6,26-26,26l0,0C11.6,52,0,40.4,0,26l0,0C0,11.6,11.6,0,26,0z"
+		/>
+	
+		<linearGradient id="SVGID_2_" gradientUnits="userSpaceOnUse" x1="26" y1="71.4646" x2="26" y2="19.4646" gradientTransform="matrix(1 0 0 -1 0 71.4646)">
+		<stop  offset="0" style="stop-color:#EDEDED;stop-opacity:0.7"/>
+		<stop  offset="0.7" style="stop-color:#EDEDED;stop-opacity:0"/>
+	</linearGradient>
+	<path class="st2" d="M26,0.5L26,0.5c14.1,0,25.5,11.4,25.5,25.5l0,0c0,14.1-11.4,25.5-25.5,25.5l0,0C11.9,51.5,0.5,40.1,0.5,26l0,0
+		C0.5,11.9,11.9,0.5,26,0.5z"/>
+	<path d="M13.1,31.6c0.3,0,0.6-2.5,0.6-5.6s-0.2-5.6-0.6-5.6c-0.3,0-0.6,2.5-0.6,5.6S12.8,31.6,13.1,31.6z"/>
+	<path d="M14.6,32.2c0.3,0,0.6-2.8,0.6-6.2c0-3.4-0.3-6.2-0.6-6.2S14,22.6,14,26C14,29.4,14.2,32.2,14.6,32.2z"/>
+	<path d="M16.2,32.9c0.4,0,0.7-3.1,0.7-6.9s-0.3-6.9-0.7-6.9s-0.7,3.1-0.7,6.9S15.9,32.9,16.2,32.9z"/>
+	<path d="M18,33.6c0.4,0,0.8-3.4,0.8-7.6s-0.3-7.6-0.8-7.6c-0.4,0-0.8,3.4-0.8,7.6S17.6,33.6,18,33.6z"/>
+	<path d="M20.1,34.5c0.5,0,0.8-3.8,0.8-8.5s-0.4-8.5-0.8-8.5c-0.5,0-0.8,3.8-0.8,8.5S19.6,34.5,20.1,34.5z"/>
+	<path d="M22.3,35.4c0.5,0,0.9-4.2,0.9-9.4s-0.4-9.4-0.9-9.4c-0.5,0-0.9,4.2-0.9,9.4S21.8,35.4,22.3,35.4z"/>
+	<path d="M24.8,36.5c0.6,0,1-4.7,1-10.5s-0.5-10.5-1-10.5c-0.6,0-1,4.7-1,10.5S24.2,36.5,24.8,36.5z"/>
+	<path d="M27.6,37.6c0.6,0,1.2-5.2,1.2-11.6s-0.5-11.6-1.2-11.6c-0.6,0-1.2,5.2-1.2,11.6S26.9,37.6,27.6,37.6z"/>
+	<path d="M30.6,38.9c0.7,0,1.3-5.8,1.3-12.9s-0.6-12.9-1.3-12.9s-1.3,5.8-1.3,12.9S29.9,38.9,30.6,38.9z"/>
+	<path d="M34,40.4c0.8,0,1.4-6.4,1.4-14.4c0-7.9-0.6-14.4-1.4-14.4c-0.8,0-1.4,6.4-1.4,14.4C32.6,33.9,33.3,40.4,34,40.4z"/>
+	<path d="M37.8,42c0.9,0,1.6-7.2,1.6-16s-0.7-16-1.6-16c-0.9,0-1.6,7.2-1.6,16S37,42,37.8,42z"/>
+</g>
+</svg>

@@ -1,0 +1,37 @@
+.header{
+    --antd-layout-header-bg: var(--antd-color-bg-container);
+    --antd-layout-header-color: var(--antd-color-text);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .logo{
+        height: calc(var(--antd-layout-header-height) - 20px);
+        line-height: calc(var(--antd-layout-header-height) - 20px);
+        margin: 0 20px 0 0;
+        display: inline-block;
+
+        svg {
+            width: auto;
+            height: 100%;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+    }
+    .title{
+        color: var(--antd-layout-header-color);
+        font-size: var(--antd-font-size-heading-3);
+        vertical-align: middle;
+    }
+    .menu{
+        --antd-menu-active-bar-height: 0;
+        min-width: 30%;
+        justify-content: flex-end;
+    }
+    :global(.antd-card){
+        --antd-box-shadow-tertiary: none;
+        --antd-card-body-padding-sm: 0;
+    }
+    :global(.antd-css-var){
+    }
+}

@@ -1,3 +1,4 @@
+import {Spin} from "antd";
 import classNames from "classnames";
 import type {ReactNode} from "react";
 import {capitalize} from "~/lib";
@@ -7,16 +8,33 @@ import type {LoaderProps} from "./Loader.props";
 
 export default function Loader({
     className: propsClassName,
+    type = "text",
     animate = true,
     position = "relative",
-    loadingText = "loading"
+    loadingText = "loading",
+    forceWrap = false,
+    ...props
 }: LoaderProps) {
-    const loader: ReactNode = <>
-        {loadingText}
-        <span className={"" + classes.dot}>.</span>
-        <span className={"" + classes.dot}>.</span>
-        <span className={"" + classes.dot}>.</span>
-    </>;
+    let loader: ReactNode = null
+    let wrap: boolean = forceWrap
+    switch (type) {
+        case "text":
+            wrap = true
+            loader = <>
+                {loadingText}
+                <span className={"" + classes.dot}>.</span>
+                <span className={"" + classes.dot}>.</span>
+                <span className={"" + classes.dot}>.</span>
+            </>
+            break;
+        case "spin":
+            loader = <Spin
+                {...props}
+                description={props.description || loadingText}
+            />
+            break;
+    }
+    
 
     const loaderClassNames: (string| boolean)[] = [
         classes.loader,
@@ -26,9 +44,11 @@ export default function Loader({
         loaderClassNames.push(classes.animate);
     }
 
-    return loader ? <span className={classNames(propsClassName, loaderClassNames)}>
-        <span className={"" + classes.container}>
-            {loader}
-        </span>
-    </span> : null;
+    return loader ? (
+        wrap
+            ? <span className={classNames(propsClassName, loaderClassNames)}>
+                <span className={"" + classes.container}>{loader}</span>
+            </span>
+            : loader
+    ) : null;
 }

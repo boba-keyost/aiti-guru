@@ -6,6 +6,6 @@ export type Route = RouteObject & {
     authRequired?: boolean,
 }
 export interface RouteProps {
-    WrapperComponent: AppProps<unknown, unknown>["WrapperComponent"],
+    WrapperComponent: AppProps["WrapperComponent"],
     route: Route,
 }

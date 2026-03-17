@@ -1,21 +1,9 @@
-
-
 .app-wrapper{
     min-height: 100vh;
     input,
     textarea,
     button {
-        font-family: var(--font-family-default);
         font-size: 100%;
-    }
-
-    a {
-        color: var(--color-links);
-    }
-
-    b,
-    strong {
-        font-weight: var(--font-weight-bold);
     }
 
     i,
@@ -26,6 +14,63 @@
     pre,
     code{
         white-space: pre-wrap;
-        font-family: var(--font-family-mono);
+    }
+
+    .header{
+        width: 100%;
+    }
+
+    .layout{
+        align-items: center;
+
+        :global(.ant-card) {
+            --antd-box-shadow-tertiary: none;
+        }
+    }
+
+    .content{
+        max-width: 1920px;
+        min-width: 600px;
+        width: 100%;
+    }
+}
+
+.popup-container{
+    /* keep */
+}
+
+.app-wrapper:global(.antd-css-var),
+.app-wrapper :global(.antd-css-var){
+    --antd-color-primary: #242EDB;
+    --antd-color-text-heading: #202020;
+    --antd-color-text: #161919;
+    --antd-color-text-description: #B2B3B9;
+    --antd-layout-body-bg: #f6f6f6;
+    --antd-border-radius-lg: 10px;
+    --antd-font-family: 'Cairo Variable', sans-serif;
+    --antd-font-size-heading-1: 24px;
+    --antd-font-size-heading-2: 20px;
+    --antd-font-size: 16px;
+    --antd-button-only-icon-size: calc(var(--antd-font-size) * 1.3);
+    --antd-avatar-container-size: 48px;
+    --antd-border-radius: 8px;
+    --antd-color-text-placeholder: #C4C4C4;
+    --antd-table-header-color: #B2B3B9;
+    --antd-table-header-bg: transparent;
+}
+.app-wrapper:global(.antd-css-var .antd-modal-container) {
+    --antd-border-radius-lg: 30px;
+    --antd-modal-content-padding: 48px;
+    --antd-modal-content-bg: #fff;
+
+    background-image: linear-gradient(180deg, #23232308, #23232300 50%);
+    border: 6px solid #fff;
+
+    &,
+    :global(.antd-css-var) {
+        --antd-modal-title-font-size: 40px;
+        --antd-font-size-heading-1: var(--antd-modal-title-font-size);
+        --antd-font-size-heading-2: calc(var(--antd-modal-title-font-size) / 2.6);
+        --antd-typography-title-margin-bottom: 0;
     }
 }

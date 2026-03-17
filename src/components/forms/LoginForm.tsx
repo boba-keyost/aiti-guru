@@ -1,10 +1,13 @@
+import {ArrowLeftOutlined, LockOutlined, UserOutlined} from "@ant-design/icons";
+import {Checkbox, Input, Space, Typography} from "antd";
 import classNames from "classnames";
 import {useId} from "react";
 import {Field} from "react-final-form";
-import ErrorMessage from "~/components/common/ErrorMessage";
 import type {ErrorMessageProps} from "~/components/common/ErrorMessage.props";
+import ErrorTooltip from "~/components/common/ErrorTooltip";
 
 import Form from "~/components/common/Form";
+import Link from "~/components/common/Link";
 
 import Loader from "~/components/common/Loader";
 import type {LoginFormProps, LoginValues} from "~/components/forms/LoginForm.props";
@@ -16,11 +19,14 @@ export default function LoginForm({
     initialValues,
     onSubmit,
     currentUser,
+    retURL,
     ...props
 }: LoginFormProps) {
     const id = useId();
 
     propsClasses = propsClasses || {}
+    
+    const {Text} = Typography
 
     return <Form<LoginValues>
         {...props}
@@ -30,8 +36,8 @@ export default function LoginForm({
         className={classNames(props.className, propsClasses.loginForm)}
         onSubmit={onSubmit}
     >
-        {({submitting, hasValidationErrors, error, submitError, touched}) => {
-            const errors: ErrorMessageProps["error"][] = [];
+        {({submitting, error, submitError, touched}) => {
+            const errors: ErrorMessageProps["error"] = [];
             if (touched && error) {
                 errors.push(error);
             }
@@ -40,65 +46,62 @@ export default function LoginForm({
             }
 
             const hasInitialUsername = initialValues.username !== undefined && initialValues.username !== "";
-
-            return <>
-                {loading || submitting ?
-                    <Loader className={propsClasses.loader}/> : null}
-                {currentUser ? <div className={classNames(propsClasses.row, propsClasses.rowCurrent)}>
-                    Currently logged in as <span className={propsClasses.username}
-                        title={currentUser.firstName}>{currentUser.username}</span>
-                </div> : null}
-                <div
-                    className={classNames(propsClasses.row, propsClasses.rowUsername, propsClasses.required)}>
-                    <label className={propsClasses.label} htmlFor={`${id}-username`}>Username</label>
-                    <Field<LoginValues["username"]> name="username" type="username">
-                        {({input, meta: {touched, error}}) => <>
-                            <input {...input} autoFocus={!hasInitialUsername} id={`${id}-username`}
-                                autoComplete="username"/>
-                            {touched && error ? <ErrorMessage classes={propsClasses} error={error}/> : null}
-                        </>}
-                    </Field>
-                </div>
-                <div
-                    className={classNames(propsClasses.row, propsClasses.rowPassword, propsClasses.required)}>
-                    <label className={propsClasses.label} htmlFor={`${id}-password`}>Password</label>
-                    <Field<LoginValues["password"]> name="password" type="password">
-                        {({input, meta: {touched, error}}) => <>
-                            <input {...input} autoFocus={hasInitialUsername} id={`${id}-password`} autoComplete="password"/>
-                            {touched && error ? <ErrorMessage classes={propsClasses} error={error}/> : null}
-                        </>}
-                    </Field>
-                </div>
-                <div
-                    className={classNames(propsClasses.row, propsClasses.rowRememberMe)}>
-                    <Field<LoginValues["remember-me"]> name="remember-me" type="checkbox">
-                        {({input, meta: {touched, error}}) => <>
-                        <label className={propsClasses.label} htmlFor={`${id}-remember-me`}>Remember me</label>
-                        <input {...input} value="remember-me" id={`${id}-remember-me`}/>
-                        {touched && error ? <ErrorMessage classes={propsClasses} error={error}/> : null}
-                    </>
-                    }
-                    </Field>
-                </div>
-                <div className={classNames(propsClasses.row, propsClasses.rowError)}>
-                    {errors.map((e, i) => <ErrorMessage
-                        key={i}
-                        classes={propsClasses}
-                        className={propsClasses.loginError}
-                        error={e}
-                        skipErrCodes
-                    />)}
-                </div>
-                <div className={classNames(propsClasses.row, propsClasses.rowSubmit)}>
-                    <button
-                        className={propsClasses.submit}
-                        disabled={hasValidationErrors || loading || submitting}
-                        type="submit"
-                    >
-                        {loading || submitting ? "loading..." : "Continue"}
-                    </button>
-                </div>
-        </>;
+            
+            return <Loader type="spin" spinning={loading || submitting} className={propsClasses.loader}>
+                <ErrorTooltip open={touched && errors.length > 0} error={errors}>
+                    <Space.Compact vertical className={propsClasses.fields}>
+                        {currentUser ? <Text className={classNames(propsClasses.row, propsClasses.currentUser)} type="secondary">
+                            Вы авторизованы как
+                            {' '}
+                            <Text className={propsClasses.username} title={currentUser.firstName}>{currentUser.username}</Text>
+                            {' '}
+                            <Link to={retURL || '/'}><ArrowLeftOutlined/> Вернуться</Link>
+                        </Text> : null}
+                        <Field<LoginValues["username"]> name="username" type="text" required>
+                            {({input, meta: {touched, error}}) =>
+                                <Space className={propsClasses.row} vertical>
+                                    <label className={propsClasses.label} htmlFor={`${id}-username`}><Text>Логин</Text></label>
+                                    <ErrorTooltip open={touched} error={error}>
+                                        <Input
+                                            {...input}
+                                            prefix={<UserOutlined/>}
+                                            autoFocus={!hasInitialUsername}
+                                            required
+                                            placeholder=""
+                                            id={`${id}-username`}
+                                            allowClear
+                                        />
+                                    </ErrorTooltip>
+                                </Space>}
+                        </Field>
+                        <Field<LoginValues["password"]> name="password" type="password" required>
+                            {({input, meta: {touched, error}}) =>
+                                <Space className={propsClasses.row} vertical>
+                                    <label className={propsClasses.label} htmlFor={`${id}-password`}><Text>Пароль</Text></label>
+                                    <ErrorTooltip open={touched} error={error}>
+                                        <Input.Password
+                                            {...input}
+                                            prefix={<LockOutlined />}
+                                            autoFocus={hasInitialUsername}
+                                            required
+                                            placeholder=""
+                                            id={`${id}-password`}
+                                            allowClear
+                                        />
+                                    </ErrorTooltip>
+                                </Space>}
+                        </Field>
+                        <Field<LoginValues["password"]> name="remember-me" type="checkbox">
+                            {({input, meta: {touched, error}}) =>
+                                <Space className={propsClasses.row} vertical>
+                                    <ErrorTooltip open={touched} error={error}>
+                                        <Checkbox {...input} id={`${id}-password`}>Запомнить данные</Checkbox>
+                                    </ErrorTooltip>
+                                </Space>}
+                        </Field>
+                    </Space.Compact>
+                </ErrorTooltip>
+            </Loader>
         }}
-    </Form>;
+    </Form>
 }

@@ -7,7 +7,7 @@ export type GetProductRequest = number
 export type GetProductResponse = ProductPayload
 
 export type GetProductsSearchRequest = {
-    q: string,
+    q?: string,
 } & ProductListParams
 export type GetProductsSearchResponse = ProductsResponse
 
@@ -37,7 +37,7 @@ export type DeleteProductResponse = {
     deletedOn: "string"
 }
 
-export type ProductListParams = PaginationParams & SelectParams & SortParams
+export type ProductListParams = SelectParams & SortParams
 
 export type ProductsResponse = {
     products: ProductPayload[],
@@ -80,6 +80,7 @@ export type ProductMetaPayload = {
 
 export type ProductModifyParams = {
     "title": string,
+    "sku"?: string,
     "description"?: string,
     "category"?: string,
     "price"?: number,
@@ -94,7 +95,6 @@ export type ProductModifyParams = {
 export type ProductPayload = {
     "id": number,
     "tags"?: string[],
-    "sku"?: string,
     "weight"?: number,
     "dimensions"?: {
         "width"?: number,

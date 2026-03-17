@@ -1,0 +1,21 @@
+.error-tooltip{
+    .content{
+        padding: 10px;
+    }
+    .container{
+        position: relative;
+    }
+    .close{
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        &:global(.antd-css-var) {
+            --antd-btn-text-color: currentColor;
+            --antd-btn-text-color-hover: currentColor;
+            --antd-font-size: 10px;
+            line-height: 1;
+            width: auto;
+            height: auto;
+        }
+    }
+}

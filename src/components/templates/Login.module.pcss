@@ -1,3 +1,71 @@
 .login{
-    /* keep */
+    .title{
+        text-align: center;
+
+        h2{
+            font-weight: normal;
+        }
+    }
+    .logo{
+        height: 50px;
+        filter: drop-shadow(0 0 2px #fff) drop-shadow(0 12px 8px #00000008);
+    }
+    .row{
+        .current-user{
+            /* keep */
+        }
+    }
+}
+.login-form-footer{
+    width: 100%;
+
+    :global(.antd-btn) {
+        flex: 1;
+        margin: 0 10px;
+        line-height: 2.5;
+        font-weight: bold;
+        height: auto;
+
+        &:first-child{
+            margin-left: 0;
+        }
+        &:last-child{
+            margin-right: 0;
+        }
+    }
+}
+
+.login-form{
+    margin-top: 20px;
+
+    .fields {
+        width: 100%;
+    }
+    .row{
+        width: 100%;
+        margin-bottom: 15px;
+
+        &.current-user{
+            :global(.antd-css-var) {
+                --antd-font-size: calc(var(--antd-font-size) * .7);
+            }
+        }
+    }
+
+    .label{
+        font-weight: bold;
+    }
+    :global(.antd-css-var){
+        --antd-font-size: 16px;
+        --antd-input-input-font-size:: var(--antd-font-size);
+        --antd-input-number-input-font-size: var(--antd-font-size);
+        --antd-line-width: 1.5px;
+        --antd-color-border: #EDEDED;
+        --antd-line-height: 2;
+    }
+    :global(.antd-input),
+    :global(.antd-select),
+    :global(.antd-input-number){
+        width: 100%;
+    }
 }

@@ -11,14 +11,14 @@ export default function PageLogin({
 }: PagePropsCommon) {
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
-    const retURL = searchParams.get("_ret") || "/";
+    const retURL = sanitizePath(searchParams.get("_ret") || "/");
 
     return <section className={classNames(propsClassName, classes.pageLogin)}>
-        <h1>Login</h1>
         <Login
             classes={classes}
+            retURL={retURL}
             onSuccess={async () => {
-                await navigate(sanitizePath(retURL));
+                await navigate(retURL);
             }}
         />
     </section>;

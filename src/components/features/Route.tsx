@@ -54,5 +54,5 @@ export default function Route({
             loginURL,
         ]
     );
-    return <WrapperComponent {...props}/>;
+    return isAnonymous && route.authRequired ? null : <WrapperComponent {...props}/>;
 }

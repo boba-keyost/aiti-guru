@@ -5,7 +5,7 @@ import type {ComponentProps} from "~/component.props";
 
 export type ErrorMessage = string | Error | FetchBaseQueryError | SerializedError;
 
-export interface ErrorMessageProps extends ComponentProps{
+export interface ErrorMessageProps extends Omit<ComponentProps, "prefix">{
     error?: ErrorMessage | ErrorMessage[]
     prefix?: ReactNode
     suffix?: ReactNode

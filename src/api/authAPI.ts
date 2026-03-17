@@ -12,7 +12,7 @@ import type {
 } from "~/api/authAPI.types";
 
 import {baseAPI as api} from "~/api/baseAPI";
-import {TagAuth} from "~/constants/Tags";
+import {TagAuth, TagProduct} from "~/constants/Tags";
 
 const injectedRtkApi = api.injectEndpoints({
     endpoints: (build) => ({
@@ -22,16 +22,9 @@ const injectedRtkApi = api.injectEndpoints({
         >({
             query: () => ({ url: "/auth/me" }),
             providesTags: () => [{type: TagAuth, id: "current"}],
-            /*async onQueryStarted(_, { dispatch, queryFulfilled }) {
-                try {
-                    await queryFulfilled;
-                } catch (e){
-                    const err = e as {error?: {status?: number}};
-                    if (err.error && (err.error.status === 400)) {
-                        dispatch(injectedRtkApi.util.invalidateTags([TagAuth]));
-                    }
-                }
-            },*/
+            extraOptions: {
+                authRequired: true,
+            }
         }),
         postAuthLogin: build.mutation<
             PostAuthLoginResponse,
@@ -42,7 +35,10 @@ const injectedRtkApi = api.injectEndpoints({
                 method: "POST",
                 body: queryArg,
             }),
-            invalidatesTags: [{type: TagAuth, id: "current"}]
+            invalidatesTags: [
+                {type: TagAuth, id: "current"},
+                {type: TagProduct},
+            ]
         }),
         postAuthRefresh: build.mutation<
             PostAuthRefreshResponse,
@@ -53,6 +49,9 @@ const injectedRtkApi = api.injectEndpoints({
                 method: "POST",
                 body: queryArg,
             }),
+            extraOptions: {
+                authRequired: true,
+            }
         }),
         postAuthLogout: build.mutation<
             PostAuthLogoutResponse,
@@ -62,7 +61,13 @@ const injectedRtkApi = api.injectEndpoints({
                 url: "/auth/logout",
                 method: "POST",
             }),
-            invalidatesTags: [{type: TagAuth, id: "current"}]
+            invalidatesTags: [
+                {type: TagAuth, id: "current"},
+                {type: TagProduct},
+            ],
+            extraOptions: {
+                authRequired: true,
+            }
         }),
     }),
     overrideExisting: false,

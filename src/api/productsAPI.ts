@@ -1,5 +1,6 @@
 // noinspection JSUnusedGlobalSymbols
 
+import type {InfiniteQueryConfigOptions} from "@reduxjs/toolkit/query";
 import {baseAPI as api} from "~/api/baseAPI";
 import type {
     DeleteProductRequest,
@@ -16,6 +17,8 @@ import type {
     GetProductsResponse,
     GetProductsSearchRequest,
     GetProductsSearchResponse,
+    PaginationParams,
+    PaginationPayload,
     PostProductRequest,
     PostProductResponse,
     ProductListParams,
@@ -25,20 +28,60 @@ import type {
 import {TagProduct} from "~/constants/Tags";
 
 const getQueryArgListTag = (queryArg: ProductListParams): string => {
-    return `list:${queryArg.select||"all"}:sort-${queryArg.sortBy||"default"}-${queryArg.order||"default"}:pagination-${queryArg.limit}-${queryArg.skip}`
+    return `list:${queryArg.select||"all"}:sort-${queryArg.sortBy||"default"}-${queryArg.order||"default"}`
+}
+
+function getInfiniteQueryOptions<ResultType extends PaginationPayload, QueryArg>(initialPageParam: PaginationParams = {limit: 10, skip: 0}): InfiniteQueryConfigOptions<ResultType, PaginationParams, QueryArg> {
+    return {
+        initialPageParam,
+        maxPages: 1,
+        getNextPageParam: (
+            lastPage,
+            _allPages,
+            lastPageParam,
+        ) => {
+            const skip = (lastPageParam.skip || 0) + (lastPageParam.limit || 0)
+            if (lastPage?.total && skip > lastPage?.total) {
+                return undefined
+            }
+            return {
+                ...lastPageParam,
+                skip,
+            }
+        },
+        getPreviousPageParam: (
+            _,
+            _allPages,
+            firstPageParam,
+        ) => {
+            const skip = (firstPageParam?.skip || 0) - (firstPageParam?.limit || 0)
+            if (skip < 0) {
+                return undefined
+            }
+            return {
+                ...firstPageParam,
+                skip,
+            }
+        },
+    }
 }
 
 const injectedRtkApi = api.injectEndpoints({
     endpoints: (build) => ({
-        getProducts: build.query<
+        getProducts: build.infiniteQuery<
             GetProductsResponse,
-            GetProductsRequest
+            GetProductsRequest,
+            PaginationParams
         >({
-            query: (queryArg) => ({
+            infiniteQueryOptions: getInfiniteQueryOptions(),
+            query: ({queryArg, pageParam}) => ({
                 url: `/products`,
-                params: queryArg
+                params: {...queryArg, ...pageParam}
             }),
             providesTags: (_resp, err, queryArg) => !err ? [{type: TagProduct, id: getQueryArgListTag(queryArg)}] : [],
+            extraOptions: {
+                authRequired: true,
+            },
         }),
         getProduct: build.query<
             GetProductResponse,
@@ -48,16 +91,24 @@ const injectedRtkApi = api.injectEndpoints({
                 url: `/product/${queryArg}`
             }),
             providesTags: (product, err) => !err ? [{type: TagProduct, id: product && product.id}] : [],
+            extraOptions: {
+                authRequired: true,
+            },
         }),
-        getProductsSearch: build.query<
+        getProductsSearch: build.infiniteQuery<
             GetProductsSearchResponse,
-            GetProductsSearchRequest
+            GetProductsSearchRequest,
+            PaginationParams
         >({
-            query: (queryArg) => ({
+            infiniteQueryOptions: getInfiniteQueryOptions(),
+            query: ({queryArg, pageParam}) => ({
                 url: `/products/search`,
-                params: queryArg
+                params: {...queryArg, ...pageParam}
             }),
             providesTags: (_resp, err, queryArg) => !err ? [{type: TagProduct, id: getQueryArgListTag(queryArg) + `:search-${queryArg.q}`}] : [],
+            extraOptions: {
+                authRequired: true,
+            },
         }),
         getProductsCategories: build.query<
             GetProductsCategoriesResponse,
@@ -65,6 +116,9 @@ const injectedRtkApi = api.injectEndpoints({
         >({
             query: () => ({url: `/products/categories`}),
             providesTags: (_resp, err) => !err ? [{type: TagProduct, id: "categories"}] : [],
+            extraOptions: {
+                authRequired: true,
+            },
         }),
         getProductsCategoriesList: build.query<
             GetProductsCategoriesListResponse,
@@ -72,27 +126,38 @@ const injectedRtkApi = api.injectEndpoints({
         >({
             query: () => ({url: `/products/category-list`}),
             providesTags: (_resp, err) => !err ? [{type: TagProduct, id: "category-list"}] : [],
+            extraOptions: {
+                authRequired: true,
+            },
         }),
-        getProductsByCategory: build.query<
+        getProductsByCategory: build.infiniteQuery<
             GetProductsByCategoryResponse,
-            GetProductsByCategoryRequest
+            GetProductsByCategoryRequest,
+            PaginationParams
         >({
-            query: (queryArg) => ({
+            infiniteQueryOptions: getInfiniteQueryOptions(),
+            query: ({queryArg, pageParam}) => ({
                 url: `/products/category/${queryArg.category}`,
-                params: queryArg
+                params: {...queryArg, ...pageParam}
             }),
             providesTags: (_resp, err, queryArg) => !err ? [{type: TagProduct, id: getQueryArgListTag(queryArg) + `:category-${queryArg}`}] : [],
+            extraOptions: {
+                authRequired: true,
+            },
         }),
         postProduct: build.mutation<
             PostProductResponse,
             PostProductRequest
         >({
             query: (queryArg) => ({
-                url: "/products",
+                url: "/products/add",
                 method: "POST",
                 body: queryArg,
             }),
             invalidatesTags: (product, err) => !err ? [{type: TagProduct, id: product && product.id}] : [],
+            extraOptions: {
+                authRequired: true,
+            },
         }),
         putProduct: build.mutation<
             PutProductResponse,
@@ -104,6 +169,9 @@ const injectedRtkApi = api.injectEndpoints({
                 body: queryArg.params,
             }),
             invalidatesTags: (product, err) => !err ? [{type: TagProduct, id: product && product.id}] : [],
+            extraOptions: {
+                authRequired: true,
+            },
         }),
         deleteProduct: build.mutation<
             DeleteProductResponse,
@@ -114,6 +182,9 @@ const injectedRtkApi = api.injectEndpoints({
                 method: "DELETE",
             }),
             invalidatesTags: (resp, err, queryArg) => resp && resp.isDeleted && !err ? [{type: TagProduct, id: queryArg}] : [],
+            extraOptions: {
+                authRequired: true,
+            },
         }),
     }),
     overrideExisting: false,
@@ -122,17 +193,14 @@ export { injectedRtkApi as productsAPI };
 export const {
     useDeleteProductMutation,
     useGetProductQuery,
-    useGetProductsByCategoryQuery,
+    useGetProductsByCategoryInfiniteQuery,
     useGetProductsCategoriesListQuery,
     useGetProductsCategoriesQuery,
-    useGetProductsQuery,
-    useGetProductsSearchQuery,
+    useGetProductsInfiniteQuery,
+    useGetProductsSearchInfiniteQuery,
     useLazyGetProductQuery,
-    useLazyGetProductsByCategoryQuery,
     useLazyGetProductsCategoriesListQuery,
     useLazyGetProductsCategoriesQuery,
-    useLazyGetProductsQuery,
-    useLazyGetProductsSearchQuery,
     usePostProductMutation,
     usePutProductMutation
 } = injectedRtkApi;

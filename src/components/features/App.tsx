@@ -1,11 +1,15 @@
-import {type ReactNode, StrictMode} from "react";
+import {message} from "antd";
+import {type ReactNode, StrictMode, useEffect, useRef} from "react";
 import {HelmetProvider} from "react-helmet-async";
-import {Provider} from "react-redux";
+import {Provider, useSelector} from "react-redux";
 import {persistStore} from "redux-persist";
 import {PersistGate} from "redux-persist/integration/react";
+import {useLazyGetAuthMeQuery} from "~/api/authAPI";
+import {AppContext} from "~/context/AppContext";
+import type {ContainerRefElementType} from "~/context/AppContext.props";
 import {useOnMountUnsafe} from "~/hooks";
 import {init as appInit} from "~/reducers/app";
-import {localInit as authLocalInit, sessionInit as authSessionInit} from "~/reducers/auth";
+import {getAccessToken, localInit as authLocalInit, sessionInit as authSessionInit} from "~/reducers/auth";
 import {init as userInit} from "~/reducers/user";
 
 import {routes} from "~/routes";
@@ -31,15 +35,32 @@ function StoreProvider({persistLoading, children}: Omit<AppProps, "WrapperCompon
 
 function AppWrapper({WrapperComponent}: AppProps) {
     const dispatch = useAppDispatch();
+    const accessToken = useSelector(getAccessToken);
+    const [getAuthMeQuery] = useLazyGetAuthMeQuery({
+        pollingInterval: 60000,
+        skipPollingIfUnfocused: true,
+    });
 
     useOnMountUnsafe(
         () => {
-            dispatch(appInit());
-            dispatch(authLocalInit());
-            dispatch(authSessionInit());
-            dispatch(userInit());
+            (async () => {
+                await Promise.resolve(dispatch(appInit()));
+                await Promise.resolve(dispatch(authLocalInit()));
+                await Promise.resolve(dispatch(authSessionInit()));
+                await Promise.resolve(dispatch(userInit()));
+            })();
         },
         []
+    );
+    useEffect(
+        () => {
+            (async () => {
+                if (accessToken) {
+                    await getAuthMeQuery()
+                }
+            })();
+        },
+        [accessToken]
     );
 
     return <StrictMode>
@@ -48,9 +69,15 @@ function AppWrapper({WrapperComponent}: AppProps) {
 }
 
 export default function App(props: AppProps) {
+    const popupContainer = useRef<ContainerRefElementType>(null);
+    const [messageApi, contextHolder] = message.useMessage({
+        getContainer: popupContainer ? () => popupContainer.current as NonNullable<typeof popupContainer.current> : undefined
+    });
     return <HelmetProvider>
         <StoreProvider {...props}>
-            <AppWrapper {...props} />
+            <AppContext.Provider value={{popupContainer, messageApi, messageContextHolder: contextHolder}}>
+                <AppWrapper {...props}/>
+            </AppContext.Provider>
         </StoreProvider>
     </HelmetProvider>;
 }

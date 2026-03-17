@@ -1,4 +1,4 @@
-import type {ComponentProps, FormComponentProps} from "~/component.props";
+import type {FormComponentProps} from "~/component.props";
 import type {UserState} from "~/reducers/user.types";
 
 export type LoginValues = {
@@ -7,7 +7,8 @@ export type LoginValues = {
     "remember-me": boolean,
 };
 
-export interface LoginFormProps extends ComponentProps, FormComponentProps<LoginValues> {
+export interface LoginFormProps extends FormComponentProps<LoginValues> {
     initialValues: LoginValues,
     currentUser?: UserState
+    retURL?: string
 }

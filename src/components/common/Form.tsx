@@ -1,6 +1,8 @@
+import {Form as AntdForm} from 'antd';
 import classNames from "classnames";
 import {FORM_ERROR, type SubmissionErrors as FinalFormSubmissionErrors} from "final-form";
 import {useRef, useState} from "react";
+
 import {
     Form as ReactFinalForm,
     type FormProps as ReactFinalFormFormProps,
@@ -19,6 +21,7 @@ export default function Form<FormValues>({
     autoSubmitTime = -1,
     name,
     onSubmit,
+    formRef: propsFormRef,
     ...props
 }: FormProps<FormValues>) {
 
@@ -89,10 +92,13 @@ export default function Form<FormValues>({
     >
         {({handleSubmit, form, ...props}: ReactFinalFormRenderProps<FormValues>) => {
             formRef.current = form;
+            if (propsFormRef) {
+                propsFormRef.current = form
+            }
 
-            return  <form
+            return  <AntdForm
                 name={name}
-                onSubmit={e => {
+                onFinish={e => {
                     setAutoSubmitTimeLeft(-1);
                     return handleSubmit(e);
                 }}
@@ -117,7 +123,7 @@ export default function Form<FormValues>({
                         setAutoSubmitTimeLeft(-1);
                     }
                 })}
-            </form>;
+            </AntdForm>;
         }}
     </ReactFinalForm>;
 }
