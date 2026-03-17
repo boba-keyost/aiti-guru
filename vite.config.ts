@@ -5,6 +5,7 @@ import path from "node:path";
 import {defineConfig, loadEnv} from 'vite';
 import eslint from "vite-plugin-eslint";
 import {nodePolyfills} from "vite-plugin-node-polyfills";
+import svgr from "vite-plugin-svgr";
 import tsconfigPaths from "vite-tsconfig-paths";
 import {abbrStr, getAPIEndpoint} from "./lib";
 import postCSSConfig from "./postcss.config.ts";
@@ -25,7 +26,6 @@ export default defineConfig(({mode}) => {
     const fileHash = isDev ? "" : ".[hash:10]";
 
     process.env.VITE__PREFIX__ = postCSSConfig?.plugins?.["postcss-prefixer"]?.prefix || "";
-
 
     return {
         clearScreen: true,
@@ -83,6 +83,7 @@ export default defineConfig(({mode}) => {
             }),
             react(),
             tsconfigPaths(),
+            svgr(),
             noAttr(),
         ],
         define: {
